@@ -1,9 +1,12 @@
 """FastAPI application entry point."""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
+from typing import Any
 
 from fastapi import FastAPI, Request, status
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import RequestResponseEndpoint
@@ -16,6 +19,52 @@ from app.db.session import dispose_engine
 
 configure_logging()
 logger = get_logger(__name__)
+
+_SENSITIVE_VALIDATION_FIELDS = frozenset(
+    {"password", "password_hash", "new_password", "current_password"}
+)
+
+
+def _redact_sensitive_value(value: Any) -> Any:
+    """Recursively mask sensitive keys inside validation input payloads."""
+    if isinstance(value, Mapping):
+        return {
+            key: (
+                "[REDACTED]"
+                if str(key).lower() in _SENSITIVE_VALIDATION_FIELDS
+                else _redact_sensitive_value(item)
+            )
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [_redact_sensitive_value(item) for item in value]
+    if isinstance(value, tuple):
+        return [_redact_sensitive_value(item) for item in value]
+    return value
+
+
+def _sanitize_validation_errors(errors: Any) -> list[dict[str, Any]]:
+    """Strip sensitive field values from FastAPI/Pydantic 422 error payloads."""
+    sanitized: list[dict[str, Any]] = []
+    for err in errors:
+        entry = dict(err)
+        loc = entry.get("loc", ())
+        is_sensitive_loc = any(
+            str(part).lower() in _SENSITIVE_VALIDATION_FIELDS for part in loc
+        )
+        if "input" in entry:
+            entry["input"] = (
+                "[REDACTED]"
+                if is_sensitive_loc
+                else _redact_sensitive_value(entry["input"])
+            )
+        if isinstance(entry.get("ctx"), Mapping):
+            entry["ctx"] = {
+                key: str(val) if isinstance(val, Exception) else val
+                for key, val in entry["ctx"].items()
+            }
+        sanitized.append(entry)
+    return sanitized
 
 
 @asynccontextmanager
@@ -77,6 +126,22 @@ def create_app() -> FastAPI:
         )
         response.headers.setdefault("Cache-Control", "no-store")
         return response
+
+    @application.exception_handler(RequestValidationError)
+    async def validation_exception_handler(
+        request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
+        sanitized_errors = _sanitize_validation_errors(exc.errors())
+        logger.info(
+            "Validation error on %s %s (%d issue(s))",
+            request.method,
+            request.url.path,
+            len(sanitized_errors),
+        )
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content={"detail": jsonable_encoder(sanitized_errors)},
+        )
 
     @application.exception_handler(Exception)
     async def unhandled_exception_handler(

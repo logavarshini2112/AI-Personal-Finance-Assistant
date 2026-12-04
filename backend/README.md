@@ -69,7 +69,21 @@ Or directly from the repository root (`AI-Finance-Assistant`):
 
 - **GET `/health`** — Application liveness check (does not query MySQL).
 - **GET `/health/db`** — Verifies MySQL connectivity (`SELECT 1`) and uses SQLAlchemy Inspector (`inspect(engine).get_table_names()`) to verify the existing tables in `ai_finance_db` without altering schema or data.
+- **User Management (`/api/v1/users`)**:
+  - `POST /api/v1/users` — Create a new user (hashes password with Argon2, returns `201`).
+  - `GET /api/v1/users` — List users with `skip` and `limit` pagination.
+  - `GET /api/v1/users/{user_id}` — Fetch a user by ID (`404` if missing).
+  - `PATCH /api/v1/users/{user_id}` — Partially update `full_name`, `email`, or `password`.
+  - `DELETE /api/v1/users/{user_id}` — Delete a user by ID (`204` on success, `404` if missing, `409` if referenced by child records).
 - **GET `/docs`** — Interactive Swagger UI (enabled when `APP_ENV != production` or `DEBUG=true`).
+
+## Running Tests
+
+Tests run against an isolated in-memory SQLite database via `app.dependency_overrides[get_db]` and never touch `ai_finance_db`:
+
+```powershell
+.\.venv\Scripts\pytest.exe backend\tests -v
+```
 
 ## Database Safety Guarantees
 

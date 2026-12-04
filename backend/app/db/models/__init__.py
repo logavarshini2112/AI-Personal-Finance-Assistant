@@ -1,5 +1,5 @@
-"""ORM models package.
+"""ORM models package mapped to existing MySQL tables in ``ai_finance_db``."""
 
-Reserved for future SQLAlchemy models mapped to the existing MySQL tables:
-``users``, ``user_profiles``, ``financial_profiles``, ``categories``, and ``transactions``.
-"""
+from app.db.models.user import User
+
+__all__ = ["User"]
