@@ -85,6 +85,14 @@ Or directly from the repository root (`AI-Finance-Assistant`):
   - `GET /api/v1/users/{user_id}/financial-profile` — Fetch a user's financial profile (`404` if user or profile is missing).
   - `PATCH /api/v1/users/{user_id}/financial-profile` — Partially update supplied financial profile fields; `financial_goal` may be cleared with `null`.
   - `DELETE /api/v1/users/{user_id}/financial-profile` — Delete a user's financial profile (`204` on success, `404` if missing).
+- **Categories (`/api/v1/categories`)**:
+  - `POST /api/v1/categories` — Create a category with a unique
+    (`category_name`, `category_type`) pair.
+  - `GET /api/v1/categories` — List categories with `skip`/`limit` pagination
+    and optional `category_type` filtering.
+  - `GET /api/v1/categories/{category_id}` — Fetch a category by ID.
+  - `PATCH /api/v1/categories/{category_id}` — Partially update its name and/or type.
+  - `DELETE /api/v1/categories/{category_id}` — Delete a category (`409` if transactions reference it).
 - **GET `/docs`** — Interactive Swagger UI (enabled when `APP_ENV != production` or `DEBUG=true`).
 
 ## Running Tests

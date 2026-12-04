@@ -18,6 +18,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+from app.db.models.category import Category  # noqa: E402
 from app.db.models.financial_profile import FinancialProfile  # noqa: E402
 from app.db.models.user import User  # noqa: E402
 from app.db.models.user_profile import UserProfile  # noqa: E402
@@ -41,6 +42,7 @@ def db_session() -> Generator[Session, None, None]:
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
 
+    Category.__table__.create(bind=test_engine)
     User.__table__.create(bind=test_engine)
     UserProfile.__table__.create(bind=test_engine)
     FinancialProfile.__table__.create(bind=test_engine)
@@ -58,6 +60,7 @@ def db_session() -> Generator[Session, None, None]:
         FinancialProfile.__table__.drop(bind=test_engine)
         UserProfile.__table__.drop(bind=test_engine)
         User.__table__.drop(bind=test_engine)
+        Category.__table__.drop(bind=test_engine)
         test_engine.dispose()
 
 
