@@ -1,0 +1,78 @@
+# AI-Powered Personal Finance Intelligence System — Backend
+
+FastAPI + SQLAlchemy (PyMySQL) backend foundation connected to the existing MySQL database `ai_finance_db`.
+
+## Prerequisites
+
+- Python **3.12** (virtual environment already configured at `../.venv`)
+- Running MySQL server with the `ai_finance_db` database and existing tables:
+  - `users`
+  - `user_profiles`
+  - `financial_profiles`
+  - `categories`
+  - `transactions`
+
+## Setup & Installation
+
+1. Activate the virtual environment from the project root (`AI-Finance-Assistant`):
+
+   ```powershell
+   .\.venv\Scripts\Activate.ps1
+   ```
+
+2. Install backend dependencies (if setting up a fresh environment):
+
+   ```powershell
+   pip install -r backend\requirements.txt
+   ```
+
+   > **Note:** If your MySQL 8+ user authenticates with `caching_sha2_password` or `sha256_password`, also install `cryptography`:
+   > ```powershell
+   > pip install cryptography
+   > ```
+
+3. Configure environment variables in `backend/.env` (never commit `.env` to git):
+
+   If `backend/.env` does not exist yet, copy `backend/.env.example`:
+
+   ```powershell
+   Copy-Item backend\.env.example backend\.env
+   ```
+
+   Update `DB_USER` and `DB_PASSWORD` in `backend/.env` with your MySQL credentials:
+
+   ```env
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_NAME=ai_finance_db
+   DB_USER=your_actual_mysql_user
+   DB_PASSWORD=your_actual_mysql_password
+   CORS_ORIGINS=http://localhost:5173
+   ```
+
+## Running the Backend
+
+From the `backend/` directory:
+
+```powershell
+cd backend
+..\.venv\Scripts\uvicorn.exe app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Or directly from the repository root (`AI-Finance-Assistant`):
+
+```powershell
+.\.venv\Scripts\uvicorn.exe app.main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
+```
+
+## Available Endpoints
+
+- **GET `/health`** — Application liveness check (does not query MySQL).
+- **GET `/health/db`** — Verifies MySQL connectivity (`SELECT 1`) and uses SQLAlchemy Inspector (`inspect(engine).get_table_names()`) to verify the existing tables in `ai_finance_db` without altering schema or data.
+- **GET `/docs`** — Interactive Swagger UI (enabled when `APP_ENV != production` or `DEBUG=true`).
+
+## Database Safety Guarantees
+
+- `Base.metadata.create_all()` is never called.
+- No migrations, DDL statements, or seed/dummy records are executed.
+- Database credentials are read from `backend/.env` and never hardcoded or logged.
