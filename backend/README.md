@@ -93,6 +93,15 @@ Or directly from the repository root (`AI-Finance-Assistant`):
   - `GET /api/v1/categories/{category_id}` — Fetch a category by ID.
   - `PATCH /api/v1/categories/{category_id}` — Partially update its name and/or type.
   - `DELETE /api/v1/categories/{category_id}` — Delete a category (`409` if transactions reference it).
+- **Transactions (`/api/v1/transactions`)**:
+  - `POST /api/v1/transactions` — Create a transaction for an existing user;
+    an optional category must match its `transaction_type`.
+  - `GET /api/v1/transactions` — List with user, category, type, and inclusive
+    date filters plus `skip`/`limit` pagination.
+  - `GET /api/v1/transactions/{transaction_id}` — Fetch a transaction by ID.
+  - `PATCH /api/v1/transactions/{transaction_id}` — Partially update a transaction
+    while validating the resulting user/category/type state.
+  - `DELETE /api/v1/transactions/{transaction_id}` — Delete a transaction.
 - **GET `/docs`** — Interactive Swagger UI (enabled when `APP_ENV != production` or `DEBUG=true`).
 
 ## Running Tests

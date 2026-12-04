@@ -20,6 +20,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.db.models.category import Category  # noqa: E402
 from app.db.models.financial_profile import FinancialProfile  # noqa: E402
+from app.db.models.transaction import Transaction  # noqa: E402
 from app.db.models.user import User  # noqa: E402
 from app.db.models.user_profile import UserProfile  # noqa: E402
 from app.db.session import get_db  # noqa: E402
@@ -46,6 +47,7 @@ def db_session() -> Generator[Session, None, None]:
     User.__table__.create(bind=test_engine)
     UserProfile.__table__.create(bind=test_engine)
     FinancialProfile.__table__.create(bind=test_engine)
+    Transaction.__table__.create(bind=test_engine)
     TestingSessionLocal = sessionmaker(
         bind=test_engine,
         autoflush=False,
@@ -57,6 +59,7 @@ def db_session() -> Generator[Session, None, None]:
         yield session
     finally:
         session.close()
+        Transaction.__table__.drop(bind=test_engine)
         FinancialProfile.__table__.drop(bind=test_engine)
         UserProfile.__table__.drop(bind=test_engine)
         User.__table__.drop(bind=test_engine)
