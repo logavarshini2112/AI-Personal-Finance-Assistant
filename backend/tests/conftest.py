@@ -10,7 +10,7 @@ import sys
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -19,6 +19,7 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from app.db.models.user import User  # noqa: E402
+from app.db.models.user_profile import UserProfile  # noqa: E402
 from app.db.session import get_db  # noqa: E402
 from app.main import app  # noqa: E402
 
@@ -32,7 +33,15 @@ def db_session() -> Generator[Session, None, None]:
         poolclass=StaticPool,
         future=True,
     )
+
+    @event.listens_for(test_engine, "connect")
+    def _set_sqlite_pragma(dbapi_connection, _connection_record) -> None:
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
     User.__table__.create(bind=test_engine)
+    UserProfile.__table__.create(bind=test_engine)
     TestingSessionLocal = sessionmaker(
         bind=test_engine,
         autoflush=False,
@@ -44,6 +53,7 @@ def db_session() -> Generator[Session, None, None]:
         yield session
     finally:
         session.close()
+        UserProfile.__table__.drop(bind=test_engine)
         User.__table__.drop(bind=test_engine)
         test_engine.dispose()
 

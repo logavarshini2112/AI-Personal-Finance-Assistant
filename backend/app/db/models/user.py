@@ -1,11 +1,15 @@
 """SQLAlchemy ORM model mapped to the existing MySQL ``users`` table."""
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Integer, String, TIMESTAMP, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+
+if TYPE_CHECKING:
+    from app.db.models.user_profile import UserProfile
 
 
 class User(Base):
@@ -36,4 +40,10 @@ class User(Base):
         TIMESTAMP,
         nullable=True,
         server_default=func.current_timestamp(),
+    )
+
+    profile: Mapped["UserProfile | None"] = relationship(
+        back_populates="user",
+        uselist=False,
+        passive_deletes="all",
     )

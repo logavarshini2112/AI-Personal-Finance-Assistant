@@ -75,6 +75,11 @@ Or directly from the repository root (`AI-Finance-Assistant`):
   - `GET /api/v1/users/{user_id}` — Fetch a user by ID (`404` if missing).
   - `PATCH /api/v1/users/{user_id}` — Partially update `full_name`, `email`, or `password`.
   - `DELETE /api/v1/users/{user_id}` — Delete a user by ID (`204` on success, `404` if missing, `409` if referenced by child records).
+- **User Profile (`/api/v1/users/{user_id}/profile`)**:
+  - `POST /api/v1/users/{user_id}/profile` — Create a 1:1 profile (`age` 13–120, `occupation` max 100 chars; `404` if user missing, `409` if profile already exists).
+  - `GET /api/v1/users/{user_id}/profile` — Fetch a user's profile (`404` if user or profile missing).
+  - `PATCH /api/v1/users/{user_id}/profile` — Partially update `age` and/or `occupation` (`404` if missing).
+  - `DELETE /api/v1/users/{user_id}/profile` — Delete a user's profile (`204` on success, `404` if missing).
 - **GET `/docs`** — Interactive Swagger UI (enabled when `APP_ENV != production` or `DEBUG=true`).
 
 ## Running Tests
