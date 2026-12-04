@@ -80,6 +80,11 @@ Or directly from the repository root (`AI-Finance-Assistant`):
   - `GET /api/v1/users/{user_id}/profile` — Fetch a user's profile (`404` if user or profile missing).
   - `PATCH /api/v1/users/{user_id}/profile` — Partially update `age` and/or `occupation` (`404` if missing).
   - `DELETE /api/v1/users/{user_id}/profile` — Delete a user's profile (`204` on success, `404` if missing).
+- **Financial Profile (`/api/v1/users/{user_id}/financial-profile`)**:
+  - `POST /api/v1/users/{user_id}/financial-profile` — Create a 1:1 financial profile with non-negative `DECIMAL(12,2)` income and expenses, `currency` (max 10 characters, default `INR`), and optional `financial_goal` (max 255 characters).
+  - `GET /api/v1/users/{user_id}/financial-profile` — Fetch a user's financial profile (`404` if user or profile is missing).
+  - `PATCH /api/v1/users/{user_id}/financial-profile` — Partially update supplied financial profile fields; `financial_goal` may be cleared with `null`.
+  - `DELETE /api/v1/users/{user_id}/financial-profile` — Delete a user's financial profile (`204` on success, `404` if missing).
 - **GET `/docs`** — Interactive Swagger UI (enabled when `APP_ENV != production` or `DEBUG=true`).
 
 ## Running Tests
